@@ -1,0 +1,15 @@
+# 테스트 전용: MySQL 없이 H2 메모리 DB로 동작 확인 (운영 설정에는 영향 없음)
+spring:
+  datasource:
+    url: jdbc:h2:mem:board;MODE=MySQL
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus

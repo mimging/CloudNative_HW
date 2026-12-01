@@ -1,0 +1,4 @@
+# gradlew는 리눅스(Docker, GitHub Actions)에서 실행되므로 항상 LF로 저장
+gradlew text eol=lf
+*.sh    text eol=lf
+*.bat   text eol=crlf

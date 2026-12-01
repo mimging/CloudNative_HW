@@ -1,0 +1,42 @@
+# 로컬 검증용 (k8s 배포에는 사용하지 않음)
+# 실행: cp .env.example .env  →  docker compose up --build  →  http://localhost:8081
+services:
+  mysql:
+    image: mysql:8
+    environment:
+      MYSQL_DATABASE: board
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  backend:
+    build: ./backend
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/board
+      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      TZ: Asia/Seoul      # 작성 시각을 한국 시간으로 (k8s Deployment에도 동일하게 넣음)
+    restart: on-failure   # DB 연결 실패 시 재시작으로 버팀 (k8s의 파드 재시작과 같은 역할)
+    ports:
+      - "8080:8080"       # 디버깅용: actuator 직접 확인 (http://localhost:8080/actuator/prometheus)
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    ports:
+      - "8081:80"         # 브라우저에서 http://localhost:8081
+
+volumes:
+  mysql-data:
