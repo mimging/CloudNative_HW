@@ -1,0 +1,27 @@
+# Ingress: 하나의 진입점에서 경로로 분기 (수업 Wk9 "두 개의 서비스 배포" 응용)
+#   /api → backend, / → frontend   (rewrite 없음: 백엔드가 /api/posts 경로를 그대로 받음)
+# k3s 기본 Ingress 컨트롤러 Traefik 사용
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: board-ingress
+  namespace: board
+spec:
+  ingressClassName: traefik
+  rules:
+    - http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: backend
+                port:
+                  number: 8080
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port:
+                  number: 80

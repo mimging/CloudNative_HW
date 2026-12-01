@@ -1,0 +1,60 @@
+# MySQL: 헤드리스 Service + StatefulSet (수업 Wk9 스테이트풀셋 방식)
+# 저장소는 k3s 기본 StorageClass(local-path)가 PVC에 맞춰 PV를 자동 생성
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql
+  namespace: board
+spec:
+  clusterIP: None            # 헤드리스 서비스: 파드 IP로 바로 연결
+  selector:
+    app: mysql
+  ports:
+    - port: 3306
+      targetPort: 3306
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mysql
+  namespace: board
+spec:
+  serviceName: mysql
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mysql
+  template:
+    metadata:
+      labels:
+        app: mysql
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:8
+          ports:
+            - containerPort: 3306
+          env:
+            - name: MYSQL_DATABASE
+              value: board
+            - name: TZ
+              value: Asia/Seoul
+          envFrom:
+            - secretRef:
+                name: mysql-secret   # MYSQL_ROOT_PASSWORD, MYSQL_USER, MYSQL_PASSWORD (수동 생성)
+          readinessProbe:
+            tcpSocket:
+              port: 3306
+            initialDelaySeconds: 15
+            periodSeconds: 5
+          volumeMounts:
+            - name: mysql-data
+              mountPath: /var/lib/mysql
+  volumeClaimTemplates:          # 파드마다 PVC 자동 생성 → mysql-data-mysql-0
+    - metadata:
+        name: mysql-data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 1Gi
