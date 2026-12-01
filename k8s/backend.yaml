@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: mimging/board-backend:latest   # CI가 커밋 SHA 태그로 자동 교체
+          image: mimging/board-backend:8dba301
           ports:
             - containerPort: 8080
           env:

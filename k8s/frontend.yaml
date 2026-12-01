@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: mimging/board-frontend:latest   # CI가 커밋 SHA 태그로 자동 교체
+          image: mimging/board-frontend:8dba301
           ports:
             - containerPort: 80
           resources:
